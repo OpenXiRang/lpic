@@ -3,6 +3,7 @@ package Lpic;
 import ConfigReg::*;
 import RegIf::*;
 import LpicRegs::*;
+import LpicPrio::*;
 
 typedef struct {
   Bool ipi;
@@ -39,10 +40,7 @@ module mkLpic#(LpicCfg cfg)(LpicIfc#(aw, dw, sources, harts))
   Bit#(32) levelOrEdge = (polSrc & ~r.int_edge) | (edgeLatch[0] & r.int_edge);
   Bit#(32) activePic = levelOrEdge & ~r.int_mask;
 
-  Bit#(32) bestId = 32'hFFFF_FFFF;
-  for (Integer i = 0; i < nSrc; i = i + 1) begin
-    if (activePic[i] == 1'b1 && bestId == 32'hFFFF_FFFF) bestId = fromInteger(i);
-  end
+  Bit#(32) bestId = lpicBestId(activePic, nSrc);
 
   Bit#(32) ipiAct = cfg.ipi ? (ipiR[0] & r.ipi_en & hartMask) : 0;
   Bit#(32) picBroadcast = (activePic != 0) ? 32'h1 : 32'h0;
